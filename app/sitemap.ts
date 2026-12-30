@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
 
+import { isPublicOnlySite, PUBLIC_PAGES } from "@/lib/site-mode";
+
 const BASE = "https://entrepreneuria.io";
 
 /**
@@ -60,7 +62,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency,
       priority,
     })),
-    ...resources.map(([path, priority]) => ({
+    ...resources
+      .filter(([path]) => !isPublicOnlySite() || PUBLIC_PAGES.has(path))
+      .map(([path, priority]) => ({
       url: `${BASE}${path}`,
       lastModified: now,
       changeFrequency: "monthly" as const,

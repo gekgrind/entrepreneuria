@@ -26,6 +26,9 @@ import {
 } from "./testing/fake-auth-api";
 import { PUBLIC_HOST, ScopedJar, type Scope } from "./testing/scoped-jar";
 
+/* The auth routes exist only in a full-site build (lib/site-mode.ts). */
+process.env.NEXT_PUBLIC_SITE_MODE = "full";
+
 /*
  * The cross-app cookie matrix (output/ops/shared-auth-remediation-plan.md,
  * "Regression tests"), driven through the real proxy and auth routes

@@ -5,6 +5,7 @@ import {
   type ProductStatus,
   type ResourceLayerEntry,
 } from "./schema";
+import { COMING_SOON_PATH, isPublicOnlySite } from "../site-mode";
 
 /**
  * THE ECOSYSTEM REGISTRY — single source of truth.
@@ -99,8 +100,16 @@ const productsRaw = [
   },
 ] satisfies unknown[];
 
+const publicOnly = isPublicOnlySite();
+
+/* Standalone apps live on their own hosts, which are offline while the site
+   is public-only: their links go to the coming-soon page instead. */
 export const PRODUCTS: readonly Product[] = Object.freeze(
-  ecosystemSchema.parse(productsRaw),
+  ecosystemSchema.parse(productsRaw).map((product) =>
+    publicOnly && product.link.kind === "external"
+      ? { ...product, link: { kind: "internal" as const, href: COMING_SOON_PATH } }
+      : product,
+  ),
 );
 
 const resourceLayerRaw = [
@@ -108,17 +117,19 @@ const resourceLayerRaw = [
     slug: "tools",
     stage: "START",
     name: "Free AI Tools",
-    description:
-      "Six AI systems for the decisions that come first — model, market, money, personas, pitch, and hiring. No account required.",
-    ctaLabel: "Open the free tools",
+    description: publicOnly
+      ? "Six AI systems for the decisions that come first — model, market, money, personas, pitch, and hiring. Coming soon."
+      : "Six AI systems for the decisions that come first — model, market, money, personas, pitch, and hiring. No account required.",
+    ctaLabel: publicOnly ? "Preview the free tools" : "Open the free tools",
     link: { kind: "internal", href: "/tools" },
   },
   {
     slug: "products",
     stage: "BUILD",
     name: "The Products",
-    description:
-      "Prospra today. Architecta, Directorium, and Synceri as they ship — one ecosystem, one login.",
+    description: publicOnly
+      ? "Prospra first. Architecta, Directorium, and Synceri as they ship — one ecosystem, one login."
+      : "Prospra today. Architecta, Directorium, and Synceri as they ship — one ecosystem, one login.",
     ctaLabel: "Explore the ecosystem",
     link: { kind: "internal", href: "/#ecosystem" },
   },

@@ -1,5 +1,5 @@
 import Link from "@/components/transition/TransitionLink";
-import { Mail, Twitter, Linkedin, Pin } from "lucide-react";
+import { Mail, Twitter, Pin } from "lucide-react";
 
 import FooterWordmark from "@/components/footer-wordmark";
 
@@ -12,7 +12,6 @@ import { getPrimaryCta } from "@/lib/launch";
 const SOCIALS = [
   { href: "https://pinterest.com/entrepreneuriaio", label: "Pinterest", Icon: Pin },
   { href: "https://x.com/entrepreneuriaio", label: "X", Icon: Twitter },
-  { href: "https://linkedin.com", label: "LinkedIn", Icon: Linkedin },
   { href: "mailto:misti@entrepreneuria.io", label: "Email", Icon: Mail },
 ] as const;
 
@@ -84,7 +83,7 @@ export default function Footer() {
                 <li key={p.slug}>
                   <a
                     href={p.link.href}
-                    target="_blank"
+                    target={p.link.kind === "external" ? "_blank" : undefined}
                     rel="noopener noreferrer"
                     className="text-sm text-white/75 transition hover:text-intelligence"
                   >

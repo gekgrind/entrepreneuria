@@ -14,6 +14,9 @@ import {
   SUPABASE_AUTH_COOKIE_NAME,
 } from "./cookie-options";
 
+/* The auth routes exist only in a full-site build (lib/site-mode.ts). */
+process.env.NEXT_PUBLIC_SITE_MODE = "full";
+
 /*
  * Regression coverage for the OAuth → /dashboard → /login bounce.
  *

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { insertWaitlistEntry } from "@/lib/supabase/waitlist-server";
+import { publicOnlyUnavailableResponse } from "@/lib/site-mode-guard";
 
 const waitlistSchema = z
   .object({
@@ -19,6 +20,9 @@ const ALLOWED_SOURCES = new Set([
 ]);
 
 export async function POST(request: Request) {
+  const unavailable = publicOnlyUnavailableResponse();
+  if (unavailable) return unavailable;
+
   try {
     const payload = waitlistSchema.parse(await request.json());
 

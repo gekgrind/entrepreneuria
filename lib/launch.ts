@@ -10,6 +10,8 @@
  * Launch day is an env change, not a commit.
  */
 
+import { isPublicOnlySite } from "./site-mode";
+
 export const LAUNCH_STATES = [
   "waitlist",
   "early_access",
@@ -40,5 +42,6 @@ const PRIMARY_CTAS: Record<LaunchState, PrimaryCta> = {
 };
 
 export function getPrimaryCta(state: LaunchState = PROSPRA_LAUNCH_STATE): PrimaryCta {
-  return PRIMARY_CTAS[state];
+  /* A public-only build has no sign-up page to send anyone to. */
+  return PRIMARY_CTAS[isPublicOnlySite() ? "waitlist" : state];
 }

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import Orb from "@/components/Orb";
 import { SidebarUserIdentity } from "@/components/account/SidebarUserIdentity";
+import { requireFullSite } from "@/lib/site-mode-guard";
 import { getResolvedUserIdentity } from "@/lib/account/get-resolved-user-identity";
 
 const navItems = [
@@ -15,6 +16,8 @@ export default async function AuthenticatedLayout({
 }: {
   children: React.ReactNode;
 }) {
+  requireFullSite();
+
   const identity = await getResolvedUserIdentity();
 
   if (!identity) {

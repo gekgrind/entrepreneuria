@@ -189,6 +189,11 @@ export function WebsitesPage({
                 </p>
               </div>
               <DesignGallery demos={WEBSITE_DEMOS} />
+              <p className={s.heroAlt}>
+                <a className={s.arrowLink} href="/services/templates">
+                  More website examples by industry <ArrowRight aria-hidden="true" />
+                </a>
+              </p>
               <div className={s.previewStrip}>
                 <div>
                   <p className={s.kicker}>Free personalized preview</p>

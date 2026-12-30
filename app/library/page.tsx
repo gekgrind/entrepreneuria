@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { PageShell } from "@/components/marketing/PageShell";
 import { PaperSection, Section } from "@/components/marketing/Section";
 import { ArrowLink } from "@/components/marketing/primitives";
+import { isPublicOnlySite } from "@/lib/site-mode";
 import { Catalog } from "@/components/library/Catalog";
 import { LibraryHero } from "@/components/library/LibraryHero";
 import { StartHere } from "@/components/library/StartHere";
@@ -95,11 +96,12 @@ export default function LibraryPage() {
               Rather not start from a blank template?
             </h2>
             <p className="mt-4 leading-7 text-white/60">
-              The free AI tools ask you a few questions and draft the business
-              model, projections, or pitch for you.
+              {isPublicOnlySite()
+                ? "Coming soon: free AI tools that ask you a few questions and draft the business model, projections, or pitch for you."
+                : "The free AI tools ask you a few questions and draft the business model, projections, or pitch for you."}
             </p>
           </div>
-          <ArrowLink href="/tools">Open Free AI Tools</ArrowLink>
+          <ArrowLink href="/tools">{isPublicOnlySite() ? "Preview Free AI Tools" : "Open Free AI Tools"}</ArrowLink>
         </div>
       </Section>
     </PageShell>

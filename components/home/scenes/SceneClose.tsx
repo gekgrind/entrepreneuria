@@ -1,4 +1,5 @@
 import { getPrimaryCta } from "@/lib/launch";
+import { isPublicOnlySite } from "@/lib/site-mode";
 import { ConstellationStatic } from "@/components/home/ConstellationStatic";
 import { Kicker, PrimaryCtaLink, GhostLink } from "./shared";
 
@@ -9,6 +10,7 @@ import { Kicker, PrimaryCtaLink, GhostLink } from "./shared";
  * should have to build alone") as emotional payoff.
  */
 export function SceneClose() {
+  const publicOnly = isPublicOnlySite();
   const cta = getPrimaryCta();
 
   return (
@@ -42,10 +44,10 @@ export function SceneClose() {
         </div>
         <p className="mt-6">
           <a
-            href="/tools"
+            href={publicOnly ? "/library" : "/tools"}
             className="text-sm text-white/50 underline decoration-white/20 underline-offset-4 transition hover:text-intelligence"
           >
-            Or start free with the AI tools
+            {publicOnly ? "Or start free with The Library" : "Or start free with the AI tools"}
           </a>
         </p>
       </div>

@@ -1,3 +1,4 @@
+import { publicOnlyUnavailableResponse } from "@/lib/site-mode-guard";
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import type { EmailOtpType } from "@supabase/supabase-js";
@@ -33,6 +34,9 @@ import {
  * PKCE code exchange.
  */
 export async function GET(request: NextRequest) {
+  const unavailable = publicOnlyUnavailableResponse();
+  if (unavailable) return unavailable;
+
   const { searchParams } = request.nextUrl;
   const origin = getPublicRequestOrigin(request);
 

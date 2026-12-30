@@ -12,6 +12,7 @@ import {
 import type { AuthChangeEvent, Session } from "@supabase/supabase-js";
 
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { isPublicOnlySite } from "@/lib/site-mode";
 import { toAuthContextUser, type AuthContextUser } from "@/lib/auth/user";
 
 type AuthContextValue = {
@@ -61,6 +62,8 @@ export function AuthProvider({ initialUser, children }: AuthProviderProps) {
   }, []);
 
   useEffect(() => {
+    if (isPublicOnlySite()) return;
+
     const supabase = getSupabaseBrowserClient();
 
     const {

@@ -2,6 +2,7 @@ import Link from "@/components/transition/TransitionLink";
 import { ArrowRight } from "lucide-react";
 
 import { FREE_TOOLS } from "@/lib/resources/tools";
+import { COMING_SOON_PATH, isPublicOnlySite } from "@/lib/site-mode";
 
 import { ToolPreview } from "./ToolPreview";
 import styles from "./tools.module.css";
@@ -12,12 +13,14 @@ import styles from "./tools.module.css";
  * what you bring, what you leave with. The preview moves on hover/focus.
  */
 export function ToolGrid() {
+  const publicOnly = isPublicOnlySite();
+
   return (
     <ul role="list" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
       {FREE_TOOLS.map((tool, index) => (
         <li key={tool.slug} id={tool.slug} className="flex scroll-mt-[calc(var(--header-height)+32px)]">
           <Link
-            href={tool.href}
+            href={publicOnly ? COMING_SOON_PATH : tool.href}
             aria-labelledby={`${tool.slug}-name`}
             aria-describedby={`${tool.slug}-promise`}
             className={`${styles.tool} no-accent-link group w-full`}
@@ -62,7 +65,7 @@ export function ToolGrid() {
               </dl>
 
               <span className="mt-7 inline-flex items-center gap-1.5 text-sm font-semibold text-white">
-                Start now
+                {publicOnly ? "Coming soon" : "Start now"}
                 <ArrowRight className={`${styles.arrow} h-4 w-4`} aria-hidden="true" />
               </span>
             </div>

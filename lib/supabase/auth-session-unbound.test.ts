@@ -18,6 +18,9 @@ import {
 } from "./testing/fake-auth-api";
 import { PUBLIC_HOST, ScopedJar } from "./testing/scoped-jar";
 
+/* The auth routes exist only in a full-site build (lib/site-mode.ts). */
+process.env.NEXT_PUBLIC_SITE_MODE = "full";
+
 /*
  * Grafted-profile and partial sessions: tokens of one sign-in stored
  * beside a cached user that is not the token's subject, or half a

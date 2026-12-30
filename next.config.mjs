@@ -18,7 +18,18 @@ const nextConfig = {
    * (WEBSITES_SERVICES_MODE); this only maps the path.
    */
   async rewrites() {
-    return [{ source: "/services", destination: "/services/websites" }];
+    return {
+      /* Pages a public-only build refuses (NOT_PUBLIC_HEADER in
+         lib/site-mode.ts, set by proxy.ts): no such route, so a 404. */
+      beforeFiles: [
+        {
+          source: "/:path*",
+          has: [{ type: "header", key: "x-site-not-public" }],
+          destination: "/_not-public",
+        },
+      ],
+      afterFiles: [{ source: "/services", destination: "/services/websites" }],
+    };
   },
 
   /**

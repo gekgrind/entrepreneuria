@@ -25,6 +25,9 @@ import {
 } from "./testing/fake-auth-api";
 import { PUBLIC_HOST, ScopedJar } from "./testing/scoped-jar";
 
+/* The auth routes exist only in a full-site build (lib/site-mode.ts). */
+process.env.NEXT_PUBLIC_SITE_MODE = "full";
+
 /*
  * The browser client hides a session with less than
  * BROWSER_SESSION_CUTOFF_SECONDS (120 s) left, because it never refreshes

@@ -5,11 +5,17 @@ import { PageShell } from "@/components/marketing/PageShell";
 import { PageHero } from "@/components/marketing/PageHero";
 import { Section } from "@/components/marketing/Section";
 import { StatusDot } from "@/components/marketing/primitives";
+import { isPublicOnlySite } from "@/lib/site-mode";
 
 export const metadata: Metadata = {
   title: "System Status | Entrepreneuria",
   description: "Current system status for Entrepreneuria products and services.",
 };
+
+const publicOnly = isPublicOnlySite();
+
+/* In a public-only build only the website itself is running. */
+const appStatus = publicOnly ? "Coming soon" : "Operational";
 
 const services = [
   {
@@ -22,13 +28,13 @@ const services = [
     name: "Architecta",
     description: "AI content planning and publishing tools",
     icon: Sparkles,
-    status: "Operational",
+    status: appStatus,
   },
   {
     name: "Prospra",
     description: "AI business mentor and entrepreneurial guidance",
     icon: Sparkles,
-    status: "Operational",
+    status: appStatus,
   },
   {
     name: "Synceri",
@@ -40,13 +46,13 @@ const services = [
     name: "Authentication",
     description: "Login, signup, and account access",
     icon: Server,
-    status: "Operational",
+    status: appStatus,
   },
   {
     name: "Database",
     description: "Application data, storage, and user records",
     icon: Database,
-    status: "Operational",
+    status: appStatus,
   },
 ];
 
@@ -56,9 +62,15 @@ export default function StatusPage() {
       <PageHero
         kicker="System status"
         title={
-          <>
-            All systems <em className="italic">operational</em>.
-          </>
+          publicOnly ? (
+            <>
+              The website is <em className="italic">open</em>.
+            </>
+          ) : (
+            <>
+              All systems <em className="italic">operational</em>.
+            </>
+          )
         }
         lede="This page provides a high-level overview of Entrepreneuria services, products, and infrastructure status."
       />

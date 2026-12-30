@@ -12,12 +12,17 @@ import { PageShell } from "@/components/marketing/PageShell";
 import { PageHero } from "@/components/marketing/PageHero";
 import { Section } from "@/components/marketing/Section";
 import { PillButton, GhostButton } from "@/components/marketing/primitives";
+import { isPublicOnlySite } from "@/lib/site-mode";
 
 export const metadata: Metadata = {
   title: "Pricing | Entrepreneuria",
-  description:
-    "One flat monthly price for the Entrepreneuria ecosystem — Prospra, Architecta, Directorium, and Synceri. Start free, no card needed.",
+  description: isPublicOnlySite()
+    ? "Planned pricing for the Entrepreneuria ecosystem — Prospra, Architecta, Directorium, and Synceri. Coming soon."
+    : "One flat monthly price for the Entrepreneuria ecosystem — Prospra, Architecta, Directorium, and Synceri. Start free, no card needed.",
 };
+
+/* Plans open with the apps; a public-only build has no sign-up to link to. */
+const publicOnly = isPublicOnlySite();
 
 type PricingTier = {
   tierLabel: string;
@@ -223,7 +228,11 @@ export default function PricingPage() {
             One price. <em className="italic">Four</em> powerful apps.
           </>
         }
-        lede="Everything you need to launch, build, and scale without the enterprise price tag or the headcount. Simple monthly billing — start free, no card needed."
+        lede={
+          publicOnly
+            ? "Everything you need to launch, build, and scale without the enterprise price tag or the headcount. These are the planned prices. The apps aren't open yet, so there's nothing to buy today."
+            : "Everything you need to launch, build, and scale without the enterprise price tag or the headcount. Simple monthly billing — start free, no card needed."
+        }
       />
 
       <Section kicker="01 — The plans" title="Pick your altitude.">
@@ -267,12 +276,12 @@ export default function PricingPage() {
 
               <div className="mt-6">
                 {tier.highlighted ? (
-                  <PillButton href={tier.href} className="w-full">
-                    {tier.cta}
+                  <PillButton href={publicOnly ? "/waitlist" : tier.href} className="w-full">
+                    {publicOnly ? "Coming soon — join the waitlist" : tier.cta}
                   </PillButton>
                 ) : (
-                  <GhostButton href={tier.href} className="w-full">
-                    {tier.cta}
+                  <GhostButton href={publicOnly ? "/waitlist" : tier.href} className="w-full">
+                    {publicOnly ? "Coming soon — join the waitlist" : tier.cta}
                   </GhostButton>
                 )}
               </div>
@@ -426,8 +435,8 @@ export default function PricingPage() {
             system.
           </p>
           <div className="relative mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row">
-            <PillButton href="/sign-up?plan=starter">
-              Start free — no card needed
+            <PillButton href={publicOnly ? "/waitlist" : "/sign-up?plan=starter"}>
+              {publicOnly ? "Join the waitlist" : "Start free — no card needed"}
             </PillButton>
             <GhostButton href="#compare">See all features</GhostButton>
           </div>

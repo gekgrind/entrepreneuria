@@ -15,6 +15,9 @@ import {
 } from "./testing/fake-auth-api";
 import { PUBLIC_HOST, ScopedJar } from "./testing/scoped-jar";
 
+/* The auth routes exist only in a full-site build (lib/site-mode.ts). */
+process.env.NEXT_PUBLIC_SITE_MODE = "full";
+
 /*
  * A session with 89 s left is inside auth-js's 90 s refresh margin, so
  * the proxy's first getSession() refreshes it before any other code in
