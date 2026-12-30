@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "check:site-build": "tsx scripts/check-site-build.mts",
     "test": "node --import tsx --test \"lib/**/*.test.ts\" \"components/**/*.test.ts\"",
     "assets:optimize": "node scripts/optimize-assets.mjs",
     "assets:og": "tsx scripts/generate-og.mts",

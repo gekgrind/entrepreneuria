@@ -5,6 +5,7 @@ import { PageShell } from "@/components/marketing/PageShell";
 import { PageHero } from "@/components/marketing/PageHero";
 import { Section } from "@/components/marketing/Section";
 import { StatusDot } from "@/components/marketing/primitives";
+import { PRODUCT_STATUS_LABELS } from "@/lib/ecosystem/products";
 import { isPublicOnlySite } from "@/lib/site-mode";
 
 export const metadata: Metadata = {
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 const publicOnly = isPublicOnlySite();
 
 /* In a public-only build only the website itself is running. */
-const appStatus = publicOnly ? "Coming soon" : "Operational";
+const appStatus = publicOnly ? PRODUCT_STATUS_LABELS["coming-soon"] : "Operational";
 
 const services = [
   {
@@ -40,7 +41,7 @@ const services = [
     name: "Synceri",
     description: "AI life admin and workflow automation",
     icon: Sparkles,
-    status: "Planned",
+    status: publicOnly ? appStatus : PRODUCT_STATUS_LABELS.planned,
   },
   {
     name: "Authentication",

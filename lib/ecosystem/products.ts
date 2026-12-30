@@ -102,12 +102,20 @@ const productsRaw = [
 
 const publicOnly = isPublicOnlySite();
 
-/* Standalone apps live on their own hosts, which are offline while the site
-   is public-only: their links go to the coming-soon page instead. */
+/* No app is open while the site is public-only, so every product carries the
+   one status that is true of it. Standalone apps live on their own hosts,
+   which are offline: their links go to the coming-soon page instead. */
 export const PRODUCTS: readonly Product[] = Object.freeze(
   ecosystemSchema.parse(productsRaw).map((product) =>
-    publicOnly && product.link.kind === "external"
-      ? { ...product, link: { kind: "internal" as const, href: COMING_SOON_PATH } }
+    publicOnly
+      ? {
+          ...product,
+          status: "coming-soon" as const,
+          link:
+            product.link.kind === "external"
+              ? { kind: "internal" as const, href: COMING_SOON_PATH }
+              : product.link,
+        }
       : product,
   ),
 );
@@ -157,6 +165,7 @@ export const PRODUCT_STATUS_LABELS: Record<ProductStatus, string> = {
   "now-launching": "Now launching",
   "in-development": "In development",
   planned: "Planned",
+  "coming-soon": "Coming soon",
 };
 
 /** Statuses shown with a lit (cyan) indicator; the rest get a hollow dot. */

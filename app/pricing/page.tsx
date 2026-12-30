@@ -69,7 +69,8 @@ const pricingTiers: PricingTier[] = [
     tagline: "Build and run your business.",
     cta: "Start growing",
     href: "/sign-up?plan=growth",
-    badge: "Most popular",
+    /* Nothing is on sale in a public-only build, so nothing is popular yet. */
+    badge: publicOnly ? undefined : "Most popular",
     highlighted: true,
     featuresLabel: "Everything in Starter, plus:",
     features: [
@@ -206,6 +207,34 @@ const faqs = [
   },
 ];
 
+/* The same questions while nothing is open: plans, not promises. */
+const publicOnlyFaqs: typeof faqs = [
+  {
+    q: "Can I upgrade or downgrade anytime?",
+    a: "That's the plan. Once the apps open, you'll be able to change plans as your needs evolve. Nothing is on sale yet.",
+  },
+  {
+    q: "What will the Starter plan include?",
+    a: "Starter is planned as a free plan with a limited version of all four apps. None of them are open yet. The waitlist is how you hear when each one arrives.",
+  },
+  {
+    q: "Who are the 6 board members in Directorium?",
+    a: "Directorium is designed around six specialized AI roles across strategy, growth, operations, finance, risk, and contrarian thinking. Growth is planned to open part of the board, and Pro the full room.",
+  },
+  {
+    q: "What will AI Agent credits be used for?",
+    a: "Credits are planned to cover AI-driven actions across the ecosystem, including Directorium sessions, Architecta generation tasks, and Synceri automation runs.",
+  },
+  {
+    q: "Will there be a free trial for Growth or Pro?",
+    a: "Starter is planned as the free way in, with no card needed. Any trial for the paid plans will be announced when they open.",
+  },
+  {
+    q: "What will priority performance mean?",
+    a: "It's planned as a Pro feature: AI-powered work, like Directorium sessions and generation-heavy actions, would be handled first at busy times. It isn't running yet.",
+  },
+];
+
 function FeatureMarker({ dimmed }: { dimmed?: boolean }) {
   if (dimmed) {
     return <span className="mt-0.5 shrink-0 text-sm text-white/25">—</span>;
@@ -339,7 +368,7 @@ export default function PricingPage() {
       <Section
         id="compare"
         kicker="03 — Plan comparison"
-        title="See exactly what you get."
+        title={publicOnly ? "What each plan is set to include." : "See exactly what you get."}
       >
         <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02]">
           <div className="overflow-x-auto">
@@ -400,7 +429,7 @@ export default function PricingPage() {
       <Section kicker="04 — Questions" title="Founder-first answers.">
         <div className="max-w-3xl">
           <Accordion type="single" collapsible className="space-y-1">
-            {faqs.map((faq, i) => (
+            {(publicOnly ? publicOnlyFaqs : faqs).map((faq, i) => (
               <AccordionItem
                 key={faq.q}
                 value={`faq-${i}`}
@@ -441,7 +470,9 @@ export default function PricingPage() {
             <GhostButton href="#compare">See all features</GhostButton>
           </div>
           <p className="relative mt-8 text-sm text-white/40">
-            All plans include access to the full Entrepreneuria ecosystem.
+            {publicOnly
+              ? "Planned pricing. All plans are set to include the full Entrepreneuria ecosystem."
+              : "All plans include access to the full Entrepreneuria ecosystem."}
           </p>
         </div>
       </Section>

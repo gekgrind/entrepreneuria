@@ -14,6 +14,8 @@ export const productStatusSchema = z.enum([
   "now-launching",
   "in-development",
   "planned",
+  /* Every product in a public-only build (products.ts). */
+  "coming-soon",
 ]);
 export type ProductStatus = z.infer<typeof productStatusSchema>;
 

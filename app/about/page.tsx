@@ -429,9 +429,10 @@ export default function AboutPage() {
           <p className="max-w-[56ch] leading-8 text-white/70">
             What you won’t find here is a roadmap of names and dates.{" "}
             {spellCount(PRODUCTS.length)} products are in the registry today —{" "}
-            {spellCount(launching).toLowerCase()} now launching,{" "}
-            {spellCount(building).toLowerCase()} in development — and each one
-            is labeled with exactly where it is. Anything beyond that gets
+            {publicOnly
+              ? "all of them coming soon"
+              : `${spellCount(launching).toLowerCase()} now launching, ${spellCount(building).toLowerCase()} in development`}{" "}
+            — and each one is labeled with exactly where it is. Anything beyond that gets
             announced when it’s real, and not before.
           </p>
         </RevealGroup>

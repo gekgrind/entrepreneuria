@@ -182,7 +182,7 @@ export default function ChatPage() {
 
           <button
             type="submit"
-            className="group relative h-13 shrink-0 overflow-hidden rounded-full bg-[var(--brand-orange)] px-6 text-sm font-semibold text-white transition hover:bg-[#b96a24] disabled:cursor-not-allowed disabled:opacity-60"
+            className="group relative h-13 shrink-0 overflow-hidden rounded-full bg-[var(--brand-orange)] px-6 text-sm font-semibold text-[#04222b] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
             disabled={loading || uploading}
           >
             Send

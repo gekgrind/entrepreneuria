@@ -9,10 +9,11 @@
  *                             configuration needed.
  *     "full"                  the whole app, with its existing auth checks
  *
- * Fail-closed: only the exact string "full" opens the app. Next inlines the
- * value at build time, in the proxy, the server and the browser alike, so a
- * public-only release cannot be switched to full by changing its runtime
- * environment; that takes a new build.
+ * Fail-closed: only the exact string "full" opens the app. next.config.mjs
+ * always gives the build an explicit value, set or not, so Next inlines it in
+ * the proxy, the server and the browser alike. A release therefore keeps the
+ * mode it was built with whatever its runtime environment says; changing it
+ * takes a new build (scripts/check-site-build.mts proves this in CI).
  *
  * This only ever removes access. In full mode every existing check (proxy
  * session verification, layouts, route handlers, kill switches) is unchanged.

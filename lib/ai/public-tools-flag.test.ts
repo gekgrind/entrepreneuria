@@ -12,6 +12,7 @@ import { POST as personaBuilder } from "../../app/api/persona-builder/route";
 import { POST as pitchDeck } from "../../app/api/pitch-deck/route";
 
 const DISABLED_MESSAGE = "This tool is temporarily unavailable.";
+const PUBLIC_ONLY_MESSAGE = "This service is not available.";
 
 /* Every unauthenticated route that reaches a paid model provider. */
 const ROUTES: Array<[string, (request: any) => Promise<Response>]> = [
@@ -41,7 +42,13 @@ describe("publicAiToolsEnabled", () => {
     assert.equal(publicAiToolsEnabled({ PUBLIC_AI_TOOLS_ENABLED: "true" }), true);
   });
 
-  it("disabled response is an uncacheable 503", async () => {
+  it("disabled response is an uncacheable 503", async (t) => {
+    const mode = process.env.NEXT_PUBLIC_SITE_MODE;
+    t.after(() => {
+      if (mode === undefined) delete process.env.NEXT_PUBLIC_SITE_MODE;
+      else process.env.NEXT_PUBLIC_SITE_MODE = mode;
+    });
+    process.env.NEXT_PUBLIC_SITE_MODE = "full";
     const response = publicAiToolsDisabledResponse({});
     assert.ok(response);
     assert.equal(response.status, 503);
@@ -53,6 +60,7 @@ describe("publicAiToolsEnabled", () => {
 
 describe("public AI routes behind the kill switch", () => {
   const saved = {
+    mode: process.env.NEXT_PUBLIC_SITE_MODE,
     flag: process.env.PUBLIC_AI_TOOLS_ENABLED,
     anthropic: process.env.ANTHROPIC_API_KEY,
     openai: process.env.OPENAI_API_KEY,
@@ -62,6 +70,8 @@ describe("public AI routes behind the kill switch", () => {
 
   beforeEach(() => {
     providerCalls = [];
+    /* The switch only matters in a full build; public-only is covered below. */
+    process.env.NEXT_PUBLIC_SITE_MODE = "full";
     /* Keys present, so without the guard each route would go on to call its provider. */
     process.env.ANTHROPIC_API_KEY = "test-anthropic-key";
     process.env.OPENAI_API_KEY = "test-openai-key";
@@ -74,6 +84,7 @@ describe("public AI routes behind the kill switch", () => {
   afterEach(() => {
     globalThis.fetch = realFetch;
     for (const [key, value] of [
+      ["NEXT_PUBLIC_SITE_MODE", saved.mode],
       ["PUBLIC_AI_TOOLS_ENABLED", saved.flag],
       ["ANTHROPIC_API_KEY", saved.anthropic],
       ["OPENAI_API_KEY", saved.openai],
@@ -102,6 +113,23 @@ describe("public AI routes behind the kill switch", () => {
       const body = (await response.json().catch(() => ({}))) as { error?: unknown };
 
       assert.notEqual(body.error, DISABLED_MESSAGE);
+      assert.notEqual(body.error, PUBLIC_ONLY_MESSAGE);
+    });
+
+    it(`${path}: stays closed in a public-only build with the switch on`, async () => {
+      process.env.PUBLIC_AI_TOOLS_ENABLED = "true";
+      for (const mode of [undefined, "public", "FULL"]) {
+        if (mode === undefined) delete process.env.NEXT_PUBLIC_SITE_MODE;
+        else process.env.NEXT_PUBLIC_SITE_MODE = mode;
+        const request = postRequest(path);
+        const response = await POST(request);
+
+        assert.equal(response.status, 503);
+        assert.equal(response.headers.get("cache-control"), "no-store");
+        assert.deepEqual(await response.json(), { error: PUBLIC_ONLY_MESSAGE });
+        assert.equal(request.bodyUsed, false, "body must not be read");
+        assert.deepEqual(providerCalls, [], "no provider request may be made");
+      }
     });
   }
 });

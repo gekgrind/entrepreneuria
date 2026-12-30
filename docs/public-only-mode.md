@@ -7,8 +7,12 @@ A build serves only the public website unless it is explicitly told otherwise.
 | unset, or anything except `full` | Public-only (default). Needs no Supabase settings or other secrets. |
 | `full` | The whole app, with its existing sign-in checks. |
 
-Next inlines the value at build time, so changing a running server's
-environment cannot open the app. That takes a new build.
+`next.config.mjs` turns this into an explicit `public` or `full` that is built
+into the release, even when the variable is unset. Changing a running server's
+environment cannot open or close the app. That takes a new build.
+
+**This is the default everywhere,** including local development, Vercel and CI.
+To work on the apps, set `NEXT_PUBLIC_SITE_MODE=full`.
 
 ## What a public-only build does
 
@@ -23,8 +27,12 @@ environment cannot open the app. That takes a new build.
 
 Enforced twice: in `proxy.ts`, before any auth route or session handling, and
 again inside each private layout, route handler and server action
-(`lib/site-mode-guard.ts`). The seven AI endpoints keep their own kill switch,
-`PUBLIC_AI_TOOLS_ENABLED`, as the second check.
+(`lib/site-mode-guard.ts`). The AI tool pages and endpoints check the mode
+before their own kill switch, so `PUBLIC_AI_TOOLS_ENABLED=true` cannot open
+them here.
+
+CI builds both modes and runs `npm run check:site-build`, which starts each
+build with the opposite runtime settings and checks that it keeps its mode.
 
 **Adding a page:** list it in `PUBLIC_PAGES`, or it answers 404.
 `lib/site-mode.test.ts` fails until every page is accounted for.

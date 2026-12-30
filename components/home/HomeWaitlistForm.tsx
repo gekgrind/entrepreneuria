@@ -24,7 +24,7 @@ export function HomeWaitlistForm({ source }: { source: string }) {
     return (
       <a
         href={WAITLIST_EMAIL_HREF}
-        className="group relative inline-flex h-13 items-center justify-center overflow-hidden rounded-full bg-[var(--brand-orange)] px-7 text-[15px] font-semibold !text-white transition hover:bg-[#b96a24]"
+        className="group relative inline-flex h-13 items-center justify-center overflow-hidden rounded-full bg-[var(--brand-orange)] px-7 text-[15px] font-semibold !text-[#04222b] transition hover:brightness-110"
       >
         Join by email
         <span className="button-shimmer" aria-hidden="true" />
@@ -131,7 +131,7 @@ function WaitlistFormFields({ source }: { source: string }) {
           <button
             type="submit"
             disabled={status === "loading"}
-            className="group relative h-13 overflow-hidden rounded-full bg-[var(--brand-orange)] px-7 text-[15px] font-semibold text-white transition hover:bg-[#b96a24] disabled:opacity-60"
+            className="group relative h-13 overflow-hidden rounded-full bg-[var(--brand-orange)] px-7 text-[15px] font-semibold text-[#04222b] transition hover:brightness-110 disabled:opacity-60"
           >
             {status === "loading" ? "Joining…" : "Join the waitlist"}
             <span className="button-shimmer" aria-hidden="true" />

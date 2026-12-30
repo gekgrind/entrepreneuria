@@ -81,6 +81,17 @@ describe("getSiteMode", () => {
   });
 });
 
+describe("next.config env", () => {
+  it("gives every build an explicit mode, so none is left to the running server", async () => {
+    for (const [value, expected] of [[undefined, "public"], ["", "public"], ["FULL", "public"], ["full", "full"]] as const) {
+      if (value === undefined) delete process.env.NEXT_PUBLIC_SITE_MODE;
+      else process.env.NEXT_PUBLIC_SITE_MODE = value;
+      const { default: config } = await import(`../next.config.mjs?mode=${value}`);
+      assert.equal(config.env.NEXT_PUBLIC_SITE_MODE, expected, String(value));
+    }
+  });
+});
+
 describe("public-only access", () => {
   it("accounts for every page in app/: listed as public, or known to be unavailable", () => {
     assert.ok(pages.includes("/login") && pages.includes("/"));
@@ -234,8 +245,9 @@ describe("private code refuses on its own, without the proxy", () => {
       const source = readFileSync(file, "utf8");
       const guarded =
         source.includes("publicOnlyUnavailableResponse()") ||
-        /* The AI kill switch and the Websites release gate are their own guards. */
+        /* Checks the site mode too (lib/ai/public-tools-flag.test.ts calls all seven). */
         source.includes("publicAiToolsDisabledResponse()") ||
+        /* The Websites release gate is its own guard. */
         source.includes("handleInquiryPost(");
       assert.ok(guarded, `${routePath(file)} has no guard`);
     }
