@@ -1,3 +1,4 @@
+import { publicOnlyUnavailableResponse } from "@/lib/site-mode-guard";
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
@@ -47,6 +48,9 @@ import {
  * proxy.ts already uses.
  */
 export async function GET(request: NextRequest) {
+  const unavailable = publicOnlyUnavailableResponse();
+  if (unavailable) return unavailable;
+
   const { searchParams } = request.nextUrl;
   /* Not `request.nextUrl.origin`: under `next start` behind nginx that
      is the bind address (http://localhost:3000), not the public site. */

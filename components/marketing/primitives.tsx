@@ -103,7 +103,7 @@ export function PillButton({
   external?: boolean;
   className?: string;
 }) {
-  const classes = `group relative inline-flex h-13 items-center justify-center overflow-hidden rounded-full bg-[var(--brand-orange)] px-7 text-[15px] font-semibold !text-white transition hover:bg-[#b96a24] ${className}`;
+  const classes = `group relative inline-flex h-13 items-center justify-center overflow-hidden rounded-full bg-[var(--brand-orange)] px-7 text-[15px] font-semibold !text-[#04222b] transition hover:brightness-110 ${className}`;
   if (external) {
     return (
       <a href={href} target="_blank" rel="noreferrer" className={classes}>

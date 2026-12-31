@@ -8,12 +8,16 @@ import { QuickLaunch } from "@/components/tools/QuickLaunch";
 import { ToolGrid } from "@/components/tools/ToolGrid";
 import { libraryStats, loadLibrary, spellCount } from "@/lib/resources/library";
 import { FREE_TOOLS } from "@/lib/resources/tools";
+import { isPublicOnlySite } from "@/lib/site-mode";
+
+const publicOnly = isPublicOnlySite();
 
 export const metadata: Metadata = {
   alternates: { canonical: "/tools" },
   title: "Free AI Tools for Founders | Entrepreneuria",
-  description:
-    "Six free AI tools that draft the work for you: a business model blueprint, a market report, financial projections, customer personas, a pitch deck plan, and a hiring kit. No sign-up.",
+  description: publicOnly
+    ? "Six free AI tools that draft the work for you: a business model blueprint, a market report, financial projections, customer personas, a pitch deck plan, and a hiring kit. Coming soon."
+    : "Six free AI tools that draft the work for you: a business model blueprint, a market report, financial projections, customer personas, a pitch deck plan, and a hiring kit. No sign-up.",
 };
 
 const STEPS = [
@@ -47,8 +51,8 @@ export default function ToolsPage() {
       <PageHero
         kicker={
           <span className="inline-flex items-center gap-3">
-            <StatusDot live />
-            Free AI Tools · {FREE_TOOLS.length} live · No sign-up
+            <StatusDot live={!publicOnly} />
+            Free AI Tools · {publicOnly ? "Coming soon" : `${FREE_TOOLS.length} live · No sign-up`}
           </span>
         }
         title={
@@ -59,7 +63,7 @@ export default function ToolsPage() {
         }
         lede="Answer a few questions and each tool writes the first version of something founders usually start from a blank page: a business model, a market report, projections, personas, a pitch, a hiring kit."
       >
-        <QuickLaunch />
+        {publicOnly ? null : <QuickLaunch />}
       </PageHero>
 
       <Section id="tools" bordered={false}>

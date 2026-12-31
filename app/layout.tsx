@@ -4,6 +4,7 @@ import { DM_Mono, DM_Sans, Playfair_Display } from "next/font/google";
 import RootClientLayout from "./RootClientLayout";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { getUser } from "@/lib/auth/get-user";
+import { isPublicOnlySite } from "@/lib/site-mode";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -25,8 +26,9 @@ const dmMono = DM_Mono({
 });
 
 const siteTitle = "Entrepreneuria — Leverage for solo founders";
-const siteDescription =
-  "Launch planners, pitch decks, and free AI founder tools you can use today — plus first access to Prospra, an AI founder mentor now in private build.";
+const siteDescription = isPublicOnlySite()
+  ? "Free founder templates and playbooks you can use today — plus first access to Prospra, an AI founder mentor now in private build."
+  : "Launch planners, pitch decks, and free AI founder tools you can use today — plus first access to Prospra, an AI founder mentor now in private build.";
 
 export const metadata: Metadata = {
   title: siteTitle,
@@ -59,7 +61,8 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const initialUser = await getUser();
+  /* A public-only build has no accounts, so it never asks for a session. */
+  const initialUser = isPublicOnlySite() ? null : await getUser();
 
   return (
     <html lang="en" data-scroll-behavior="smooth">

@@ -1,5 +1,15 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  /**
+   * Fixes the site mode when the build runs (lib/site-mode.ts). Next inlines
+   * a NEXT_PUBLIC_ variable only if it is set while building; left unset it
+   * would stay a live lookup, and a server started with "full" would open a
+   * public-only build. So it is always given a value here.
+   */
+  env: {
+    NEXT_PUBLIC_SITE_MODE:
+      process.env.NEXT_PUBLIC_SITE_MODE === "full" ? "full" : "public",
+  },
   typescript: {
     // Build fails on type errors, as it should. Verified green:
     // `npm run typecheck` (tsc --noEmit) passes across the repo.
@@ -18,7 +28,18 @@ const nextConfig = {
    * (WEBSITES_SERVICES_MODE); this only maps the path.
    */
   async rewrites() {
-    return [{ source: "/services", destination: "/services/websites" }];
+    return {
+      /* Pages a public-only build refuses (NOT_PUBLIC_HEADER in
+         lib/site-mode.ts, set by proxy.ts): no such route, so a 404. */
+      beforeFiles: [
+        {
+          source: "/:path*",
+          has: [{ type: "header", key: "x-site-not-public" }],
+          destination: "/_not-public",
+        },
+      ],
+      afterFiles: [{ source: "/services", destination: "/services/websites" }],
+    };
   },
 
   /**

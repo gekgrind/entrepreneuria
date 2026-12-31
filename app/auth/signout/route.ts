@@ -1,3 +1,4 @@
+import { publicOnlyUnavailableResponse } from "@/lib/site-mode-guard";
 import { NextResponse, type NextRequest } from "next/server";
 
 import {
@@ -35,6 +36,9 @@ import {
  */
 
 export function GET(request: NextRequest) {
+  const unavailable = publicOnlyUnavailableResponse();
+  if (unavailable) return unavailable;
+
   /* On the public origin, never the `next start` bind address. */
   const target = new URL(SIGN_OUT_PAGE_PATH, getPublicRequestOrigin(request));
   const reason = request.nextUrl.searchParams.get("reason");
@@ -54,6 +58,9 @@ export function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const unavailable = publicOnlyUnavailableResponse();
+  if (unavailable) return unavailable;
+
   if (!isSameOriginRequest(request, getTrustedSiteOrigins(request))) {
     return new NextResponse("Sign-out must come from this site.", {
       status: 403,

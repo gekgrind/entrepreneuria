@@ -22,10 +22,14 @@ import {
 import { HeroChamberStage } from "@/components/directorium/HeroChamberStage";
 import { DirectoriumMotion } from "@/components/directorium/motion/DirectoriumMotion";
 import { CONSTELLATION_MODE } from "@/lib/constellation";
+import { isPublicOnlySite } from "@/lib/site-mode";
+
+const publicOnly = isPublicOnlySite();
 
 const TITLE = "Directorium — Your AI Board of Directors | Entrepreneuria";
 const DESCRIPTION =
-  "Your board of directors, on demand. Six distinct AI models around one table, pressure-testing every decision before you commit. Now in development — join the waitlist.";
+  "Your board of directors, on demand. Six distinct AI models around one table, pressure-testing every decision before you commit. " +
+  (publicOnly ? "Coming soon — join the waitlist." : "Now in development — join the waitlist.");
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -132,7 +136,8 @@ export default function DirectoriumPage() {
         kicker={
           <span className="inline-flex items-center gap-3">
             <StatusDot live={false} />
-            Directorium · AI board of directors — in development
+            Directorium · AI board of directors —{" "}
+            {publicOnly ? "coming soon" : "in development"}
           </span>
         }
         title={
@@ -304,7 +309,11 @@ export default function DirectoriumPage() {
       <ConveneCta
         id="waitlist"
         kicker="06 — Early access"
-        status="Now in development — early access available"
+        status={
+          publicOnly
+            ? "Coming soon — join the waitlist"
+            : "Now in development — early access available"
+        }
         title={
           <>
             The best decision you&apos;ll make today is{" "}

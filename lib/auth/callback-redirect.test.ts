@@ -5,6 +5,9 @@ import { NextRequest } from "next/server";
 
 import { GET as oauthCallback } from "../../app/auth/callback/route";
 
+/* The auth routes exist only in a full-site build (lib/site-mode.ts). */
+process.env.NEXT_PUBLIC_SITE_MODE = "full";
+
 /*
  * `next` round-trips through /auth/callback, which is where an open
  * redirect would actually fire. The provider-cancel branch needs no

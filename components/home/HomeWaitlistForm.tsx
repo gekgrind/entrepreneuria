@@ -4,13 +4,38 @@ import { useState } from "react";
 import { ArrowRight } from "lucide-react";
 
 import { MagneticWrap } from "@/components/home/motion/MagneticWrap";
+import { isPublicOnlySite } from "@/lib/site-mode";
 
 type Status = "idle" | "loading" | "success" | "error";
 
 const ETSY_SHOP_URL =
   "https://www.etsy.com/shop/Entrepreneuria?utm_source=entrepreneuria.io&utm_medium=referral&utm_campaign=waitlist_success";
 
+/* The published early-access inbox (also on /contact). */
+const WAITLIST_EMAIL_HREF =
+  "mailto:waitlist@entrepreneuria.io?subject=Join%20the%20waitlist";
+
+/**
+ * A public-only build has nowhere to store an address, so it offers the
+ * waitlist inbox instead of a form that could only fail.
+ */
 export function HomeWaitlistForm({ source }: { source: string }) {
+  if (isPublicOnlySite()) {
+    return (
+      <a
+        href={WAITLIST_EMAIL_HREF}
+        className="group relative inline-flex h-13 items-center justify-center overflow-hidden rounded-full bg-[var(--brand-orange)] px-7 text-[15px] font-semibold !text-[#04222b] transition hover:brightness-110"
+      >
+        Join by email
+        <span className="button-shimmer" aria-hidden="true" />
+      </a>
+    );
+  }
+
+  return <WaitlistFormFields source={source} />;
+}
+
+function WaitlistFormFields({ source }: { source: string }) {
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
   const [status, setStatus] = useState<Status>("idle");
@@ -106,7 +131,7 @@ export function HomeWaitlistForm({ source }: { source: string }) {
           <button
             type="submit"
             disabled={status === "loading"}
-            className="group relative h-13 overflow-hidden rounded-full bg-[var(--brand-orange)] px-7 text-[15px] font-semibold text-white transition hover:bg-[#b96a24] disabled:opacity-60"
+            className="group relative h-13 overflow-hidden rounded-full bg-[var(--brand-orange)] px-7 text-[15px] font-semibold text-[#04222b] transition hover:brightness-110 disabled:opacity-60"
           >
             {status === "loading" ? "Joining…" : "Join the waitlist"}
             <span className="button-shimmer" aria-hidden="true" />

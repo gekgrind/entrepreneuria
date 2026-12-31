@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 
 import { HomeWaitlistForm } from "@/components/home/HomeWaitlistForm";
+import { isPublicOnlySite } from "@/lib/site-mode";
 import { PageShell } from "@/components/marketing/PageShell";
 import { PageHero } from "@/components/marketing/PageHero";
 import { Section } from "@/components/marketing/Section";
@@ -102,9 +103,9 @@ export default function WaitlistPage() {
               Join the <em className="italic">waitlist</em>.
             </h3>
             <p className="mt-3 leading-7 text-white/60">
-              Add your email and we&apos;ll use it for invite updates and
-              relevant launch communication only. Already on the list?
-              We&apos;ll simply confirm your spot.
+              {isPublicOnlySite()
+                ? "Send us a short email and we'll add you. We'll use your address for invite updates and relevant launch communication only."
+                : "Add your email and we'll use it for invite updates and relevant launch communication only. Already on the list? We'll simply confirm your spot."}
             </p>
             <div className="mt-7">
               <HomeWaitlistForm source="waitlist-page" />

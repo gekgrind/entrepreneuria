@@ -32,6 +32,9 @@ import {
 } from "./testing/fake-auth-api";
 import { PUBLIC_HOST, ScopedJar, type Scope } from "./testing/scoped-jar";
 
+/* The auth routes exist only in a full-site build (lib/site-mode.ts). */
+process.env.NEXT_PUBLIC_SITE_MODE = "full";
+
 /*
  * Adversarial regressions for the duplicate sweep and sign-out. A cookie
  * is attacker-controllable data — any host on `.entrepreneuria.io` can

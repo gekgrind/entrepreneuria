@@ -4,6 +4,7 @@ import Image from "next/image";
 import { getPrimaryCta } from "@/lib/launch";
 import { PRODUCTS } from "@/lib/ecosystem/products";
 import { FREE_TOOLS } from "@/lib/resources/tools";
+import { isPublicOnlySite } from "@/lib/site-mode";
 import { libraryStats, loadLibrary, spellCount } from "@/lib/resources/library";
 import Link from "@/components/transition/TransitionLink";
 import {
@@ -102,6 +103,7 @@ const APPROACH = [
  * cannot drift out of step with what the site actually offers.
  */
 export default function AboutPage() {
+  const publicOnly = isPublicOnlySite();
   const cta = getPrimaryCta();
   const toolCount = spellCount(FREE_TOOLS.length).toLowerCase();
   const libraryCount = spellCount(libraryStats(loadLibrary()).total).toLowerCase();
@@ -305,11 +307,22 @@ export default function AboutPage() {
         <Reveal>
           <div className="mt-16 grid gap-8 border-t border-white/[0.08] pt-12 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end sm:gap-12">
             <p className="max-w-[56ch] leading-8 text-white/65">
-              The products are still being built. The free layer already
-              exists: {toolCount} AI tools that draft the first version of
-              the work for you, and {libraryCount} templates, playbooks, and
-              checklists to download and make your own. No account, no
-              waiting.
+              {publicOnly ? (
+                <>
+                  The products are still being built, and so are the{" "}
+                  {toolCount} free AI tools. The Library is already here:{" "}
+                  {libraryCount} templates, playbooks, and checklists to
+                  download and make your own. No account, no waiting.
+                </>
+              ) : (
+                <>
+                  The products are still being built. The free layer already
+                  exists: {toolCount} AI tools that draft the first version of
+                  the work for you, and {libraryCount} templates, playbooks, and
+                  checklists to download and make your own. No account, no
+                  waiting.
+                </>
+              )}
             </p>
             <div className="flex flex-wrap gap-x-8 gap-y-3">
               <Link
@@ -416,9 +429,10 @@ export default function AboutPage() {
           <p className="max-w-[56ch] leading-8 text-white/70">
             What you won’t find here is a roadmap of names and dates.{" "}
             {spellCount(PRODUCTS.length)} products are in the registry today —{" "}
-            {spellCount(launching).toLowerCase()} now launching,{" "}
-            {spellCount(building).toLowerCase()} in development — and each one
-            is labeled with exactly where it is. Anything beyond that gets
+            {publicOnly
+              ? "all of them coming soon"
+              : `${spellCount(launching).toLowerCase()} now launching, ${spellCount(building).toLowerCase()} in development`}{" "}
+            — and each one is labeled with exactly where it is. Anything beyond that gets
             announced when it’s real, and not before.
           </p>
         </RevealGroup>
@@ -445,7 +459,9 @@ export default function AboutPage() {
           </h2>
           <Reveal>
             <p className="type-lede mx-auto mt-7 max-w-xl text-white/70">
-              The free tools and the Library are open today, and the waitlist
+              {publicOnly
+                ? "The Library is open today, and the waitlist"
+                : "The free tools and the Library are open today, and the waitlist"}{" "}
               is how you get the products as each one arrives. Start from
               wherever you actually are.
             </p>
@@ -453,8 +469,8 @@ export default function AboutPage() {
           <Reveal>
             <div className="mt-12 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
               <PrimaryAction href={cta.href}>{cta.label}</PrimaryAction>
-              <SecondaryAction href="/tools">
-                Open the free tools
+              <SecondaryAction href={publicOnly ? "/library" : "/tools"}>
+                {publicOnly ? "Browse The Library" : "Open the free tools"}
               </SecondaryAction>
             </div>
           </Reveal>

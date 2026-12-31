@@ -18,6 +18,9 @@ import {
 } from "./testing/fake-auth-api";
 import { PUBLIC_HOST, ScopedJar, type Scope } from "./testing/scoped-jar";
 
+/* The auth routes exist only in a full-site build (lib/site-mode.ts). */
+process.env.NEXT_PUBLIC_SITE_MODE = "full";
+
 /*
  * The session contract as invariants, checked across generated cookie
  * inventories against the fake GoTrue model's ground truth, rather than

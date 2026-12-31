@@ -4,6 +4,9 @@ import type { ReactElement } from "react";
 
 import LoginPage from "../../app/(auth)/login/page";
 
+/* The auth routes exist only in a full-site build (lib/site-mode.ts). */
+process.env.NEXT_PUBLIC_SITE_MODE = "full";
+
 /* The login page validates `next` on the server and hands the form only
    the result, which is where password sign-in redirects after success. */
 async function formDestination(next: string) {

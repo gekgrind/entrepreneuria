@@ -2,6 +2,7 @@ import Link from "next/link";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { assertFullSiteAction } from "@/lib/site-mode-guard";
 import { getResolvedUserIdentity } from "@/lib/account/get-resolved-user-identity";
 import {
   getAuthenticatedUser,
@@ -11,6 +12,8 @@ import {
 
 async function saveFullName(formData: FormData) {
   "use server";
+
+  assertFullSiteAction();
 
   const user = await getAuthenticatedUser();
 

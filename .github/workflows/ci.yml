@@ -34,3 +34,42 @@ jobs:
 
       # node:test via tsx (the repo's test runner): lib/** and components/**.
       - run: npm test
+
+  # Builds the release the way the server does, with no secrets, and checks it
+  # over HTTP. Nothing is deployed. See docs/public-only-mode.md.
+  site-build:
+    name: Public site build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+
+      - name: Build the public site
+        run: npm run build
+
+      # The release promoter rejects a build that edits any other tracked file.
+      - name: The build changed no tracked file
+        run: git diff --exit-code -- . ':!next-env.d.ts' ':!tsconfig.json'
+
+      - name: Private areas stay closed
+        run: npm run check:site-build -- public
+
+      - name: Build the full app with placeholder settings
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SITE_MODE: full
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: placeholder
+
+      - name: Sign-in still guards the full app
+        run: npm run check:site-build -- full

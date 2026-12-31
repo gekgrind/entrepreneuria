@@ -19,6 +19,7 @@ import {
 } from "@/components/auth/SignOutExplanation";
 import { signOutDestination } from "@/lib/auth/sign-out-client";
 import { getPrimaryCta } from "@/lib/launch";
+import { isPublicOnlySite } from "@/lib/site-mode";
 import { cn } from "@/lib/utils";
 
 /**
@@ -91,6 +92,9 @@ const productLinks: (NavLeaf & { status: string; lit: boolean })[] =
   }));
 
 const ACCOUNT_HREF = "/dashboard";
+
+/* No sign-in exists in a public-only build, so none is offered. */
+const SHOW_LOGIN = !isPublicOnlySite();
 
 /* ------------------------------------------------------------------ */
 /* Quiet typographic link treatment — words with a reveal line, never  */
@@ -550,9 +554,11 @@ export default function Header({
               </>
             ) : !authLoading ? (
               <>
-                <Link href="/login" className={loginLinkClass}>
-                  Log In
-                </Link>
+                {SHOW_LOGIN ? (
+                  <Link href="/login" className={loginLinkClass}>
+                    Log In
+                  </Link>
+                ) : null}
                 <Link href={cta.href} className={ctaClass}>
                   {cta.label}
                   <ArrowRight
@@ -784,13 +790,15 @@ export default function Header({
                 {cta.label}
                 <ArrowRight aria-hidden="true" className="h-4 w-4" />
               </Link>
-              <Link
-                href="/login"
-                onClick={closeMobile}
-                className="block border-t border-white/[0.06] py-3.5 text-sm text-white/70"
-              >
-                Log In
-              </Link>
+              {SHOW_LOGIN ? (
+                <Link
+                  href="/login"
+                  onClick={closeMobile}
+                  className="block border-t border-white/[0.06] py-3.5 text-sm text-white/70"
+                >
+                  Log In
+                </Link>
+              ) : null}
             </div>
           ) : null}
         </nav>

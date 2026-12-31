@@ -25,6 +25,12 @@ import {
 } from "@/lib/supabase/auth-session-resolution";
 import { BROWSER_SESSION_CUTOFF_SECONDS } from "@/lib/supabase/browser-cookies";
 import {
+  COMING_SOON_PATH,
+  decidePublicOnlyAccess,
+  isPublicOnlySite,
+  NOT_PUBLIC_HEADER,
+} from "@/lib/site-mode";
+import {
   getSupabaseCookieOptions,
   isEntrepreneuriaHostname,
   mergeSupabaseCookieOptions,
@@ -73,6 +79,47 @@ function isProtectedRoute(pathname: string) {
 }
 
 /*
+ * Public-only builds (lib/site-mode.ts): everything outside the public
+ * site is refused here, before any auth route or session handling. Null
+ * means the request is for the public site and continues as usual.
+ */
+function refuseOutsidePublicSite(request: NextRequest): NextResponse | null {
+  const decision = decidePublicOnlyAccess(
+    request.nextUrl.pathname,
+    request.method,
+  );
+
+  switch (decision) {
+    case "allow":
+      return null;
+    case "coming-soon":
+      return NextResponse.redirect(
+        new URL(COMING_SOON_PATH, getPublicRequestOrigin(request)),
+        { status: 307, headers: { "Cache-Control": "no-store" } },
+      );
+    case "not-found": {
+      /* next.config.mjs rewrites a request carrying this header to a path
+         that does not exist, so Next answers with the site's 404 page. Not
+         NextResponse.rewrite: bound to 127.0.0.1 behind nginx, Next takes
+         its absolute URL for another origin and proxies the request out. */
+      const headers = new Headers(request.headers);
+      headers.set(NOT_PUBLIC_HEADER, "1");
+      return NextResponse.next({ request: { headers } });
+    }
+    case "read-only":
+      return new NextResponse("Method not allowed.", {
+        status: 405,
+        headers: { Allow: "GET, HEAD", "Cache-Control": "no-store" },
+      });
+    case "unavailable":
+      return NextResponse.json(
+        { error: "This service is not available." },
+        { status: 503, headers: { "Cache-Control": "no-store" } },
+      );
+  }
+}
+
+/*
  * The hub's only session refresher, and the one place a duplicated
  * session cookie is dealt with.
  *
@@ -105,6 +152,11 @@ function isProtectedRoute(pathname: string) {
  * session. They are expired on the way out (`retireStaleAuthCookies`).
  */
 export async function proxy(request: NextRequest) {
+  if (isPublicOnlySite()) {
+    const refusal = refuseOutsidePublicSite(request);
+    if (refusal) return refusal;
+  }
+
   /* These routes own their request and response: they see every copy,
      and a refresh here would be written beside their expiries. */
   if (PASS_THROUGH_PATHS.has(request.nextUrl.pathname)) {

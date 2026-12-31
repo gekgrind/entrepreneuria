@@ -249,7 +249,7 @@ export default function ContactPage() {
                   />
                   <button
                     type="submit"
-                    className="group relative h-12 shrink-0 overflow-hidden rounded-full bg-[var(--brand-orange)] px-6 text-sm font-semibold text-white transition hover:bg-[#b96a24]"
+                    className="group relative h-12 shrink-0 overflow-hidden rounded-full bg-[var(--brand-orange)] px-6 text-sm font-semibold text-[#04222b] transition hover:brightness-110"
                   >
                     Send
                     <span className="button-shimmer" aria-hidden="true" />

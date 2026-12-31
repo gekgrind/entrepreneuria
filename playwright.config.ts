@@ -24,6 +24,7 @@ export default defineConfig({
     timeout: 120_000,
     reuseExistingServer: false,
     env: {
+      NEXT_PUBLIC_SITE_MODE: "full",
       WEBSITES_SERVICES_MODE: "nonproduction",
       WEBSITES_NONPRODUCTION_HOSTS: "localhost:3000",
       WEBSITES_IP_HASH_SALT: "e2e-salt-0123456789",

@@ -3,8 +3,12 @@ import { revalidatePath } from "next/cache";
 
 import { requireAuthenticatedUser } from "@/lib/auth/session";
 import { clearAvatar, uploadAvatarAndPersist } from "@/lib/identity/profile-avatar";
+import { publicOnlyUnavailableResponse } from "@/lib/site-mode-guard";
 
 export async function POST(request: Request) {
+  const unavailable = publicOnlyUnavailableResponse();
+  if (unavailable) return unavailable;
+
   try {
     const user = await requireAuthenticatedUser();
     const formData = await request.formData();
@@ -32,6 +36,9 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE() {
+  const unavailable = publicOnlyUnavailableResponse();
+  if (unavailable) return unavailable;
+
   try {
     const user = await requireAuthenticatedUser();
 
